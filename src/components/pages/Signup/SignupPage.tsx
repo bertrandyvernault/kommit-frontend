@@ -11,7 +11,7 @@ import { site } from '@/data/site'
 export default function SignupPage() {
   return (
     <PageLayout
-      headerActions={
+      navbarActions={
         <Link to={routes.signin} className={buttonVariants({ variant: 'secondary', size: 'nav' })}>
           <span>{site.nav.signin}</span>
         </Link>

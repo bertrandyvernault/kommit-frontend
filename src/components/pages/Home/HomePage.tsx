@@ -17,7 +17,7 @@ export default function HomePage({ firstName, onSignOut }: HomePageProps) {
   if (firstName) {
     return (
       <PageLayout
-        headerActions={
+        navbarActions={
           <Button variant="tertiary" size="nav" onClick={onSignOut}>
             <LogOutIcon aria-hidden />
             {site.nav.signout}
@@ -31,7 +31,7 @@ export default function HomePage({ firstName, onSignOut }: HomePageProps) {
 
   return (
     <PageLayout
-      headerActions={
+      navbarActions={
         <>
           <Link to={routes.signin} className={buttonVariants({ variant: 'secondary', size: 'nav' })}>
             <span>{site.nav.signin}</span>
