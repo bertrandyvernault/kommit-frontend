@@ -1,4 +1,4 @@
-export const home = {
+export const health = {
   title: 'Kommit',
   subtitle: 'État de la connexion au backend',
   serverCheck: {

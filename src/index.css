@@ -6,7 +6,7 @@
 
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -47,25 +47,51 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+@theme {
+    --color-page: #f7f9ff;
+    --color-brand: #0051ae;
+    --color-brand-light: #0969da;
+    --color-brand-text: #055bbf;
+    --color-highlight: #0763cf;
+    --color-ink: #141c25;
+    --color-ink-logo: #0f172a;
+    --color-slate: #475569;
+    --color-label: #424753;
+    --color-label-muted: rgba(66, 71, 83, 0.6);
+    --color-field-border: #dae3ef;
+    --color-warning: #ca3725;
+    --color-placeholder: rgba(114, 119, 133, 0.5);
+    --color-card-border: rgba(194, 198, 214, 0.15);
+    --color-success: #066a31;
+    --color-success-bg: #e0faeb;
+    --color-header: rgba(255, 255, 255, 0.8);
+
+    --radius-control: 4px;
+    --radius-surface: 8px;
+
+    --drop-shadow-card: 0px 12px 16px rgba(20, 28, 37, 0.04);
+    --drop-shadow-control: 0px 1px 1px rgba(0, 0, 0, 0.05);
+}
+
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
+    --background: #f7f9ff;
+    --foreground: #141c25;
     --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
+    --card-foreground: #141c25;
     --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
+    --popover-foreground: #141c25;
+    --primary: #0051ae;
+    --primary-foreground: oklch(1 0 0);
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
     --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
+    --muted-foreground: #475569;
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
+    --destructive: #ca3725;
+    --border: #dae3ef;
+    --input: #dae3ef;
+    --ring: #0051ae;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
