@@ -11,6 +11,8 @@ export const signup = {
     password: 'Le mot de passe doit contenir au moins 8 caractères.',
   },
   submit: 'Créer un compte',
+  pending: 'Création du compte en cours',
+  arrivalToast: (firstName: string) => `Bienvenue ${firstName}, ton compte est créé.`,
   switchPrompt: 'Tu as déjà un compte ?',
   switchLink: 'Connecte-toi.',
 }

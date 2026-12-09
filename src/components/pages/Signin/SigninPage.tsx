@@ -1,4 +1,6 @@
-import { Link } from 'react-router'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 
 import SigninForm from '@/components/pages/Signin/SigninForm'
 import AuthCard from '@/components/ui/AuthCard'
@@ -7,8 +9,34 @@ import PageLayout from '@/components/ui/PageLayout'
 import { routes } from '@/data/routes'
 import { signin } from '@/data/signin'
 import { site } from '@/data/site'
+import { ApiRequestError } from '@/lib/api/apiClient'
+import { sessionQueryKey, signIn } from '@/lib/api/auth'
+import { errorPlacementFor } from '@/logic/auth/error/error'
+import { isSigninSubmitDisabled, pendingAriaLabelFor, type SigninValues } from '@/logic/auth/submit/submit'
+
+const emptyValues: SigninValues = { email: '', password: '' }
 
 export default function SigninPage() {
+  const [values, setValues] = useState(emptyValues)
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+
+  const mutation = useMutation({
+    mutationFn: signIn,
+    onSuccess: async () => {
+      await queryClient.refetchQueries({ queryKey: sessionQueryKey })
+      navigate(routes.home, { state: { arrivalOrigin: 'signin' } })
+    },
+  })
+
+  const isSubmitDisabled = isSigninSubmitDisabled(values, mutation.isPending)
+  const serverError = mutation.error instanceof ApiRequestError ? errorPlacementFor(mutation.error.apiError) : null
+
+  const handleSubmit = () => {
+    if (isSubmitDisabled) return
+    mutation.mutate(values)
+  }
+
   return (
     <PageLayout
       navbarActions={
@@ -23,7 +51,15 @@ export default function SigninPage() {
           switchPrompt={signin.switchPrompt}
           switchLink={{ label: signin.switchLink, to: routes.signup, trailing: '.' }}
         >
-          <SigninForm />
+          <SigninForm
+            values={values}
+            onChange={(field, value) => setValues((current) => ({ ...current, [field]: value }))}
+            onSubmit={handleSubmit}
+            formError={serverError?.message}
+            isSubmitDisabled={isSubmitDisabled}
+            isPending={mutation.isPending}
+            pendingLabel={pendingAriaLabelFor('signin')}
+          />
         </AuthCard>
       </div>
     </PageLayout>

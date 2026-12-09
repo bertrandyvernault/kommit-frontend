@@ -1,17 +1,41 @@
-import { Button } from '@/components/ui/button'
+import type { FormEvent } from 'react'
+
+import FormError from '@/components/ui/FormError'
+import SubmitButton from '@/components/ui/SubmitButton'
 import TextField from '@/components/ui/TextField'
 import { signup } from '@/data/signup'
+import type { SignupValues } from '@/logic/auth/submit/submit'
 
 type SignupFormProps = {
+  values: SignupValues
+  onChange: (field: keyof SignupValues, value: string) => void
+  onSubmit: () => void
   errors?: { firstName?: string; email?: string; password?: string }
-  isSubmitDisabled?: boolean
+  formError?: string
+  isSubmitDisabled: boolean
+  isPending: boolean
+  pendingLabel: string
 }
 
-export default function SignupForm({ errors = {}, isSubmitDisabled = false }: SignupFormProps) {
+export default function SignupForm({
+  values,
+  onChange,
+  onSubmit,
+  errors = {},
+  formError,
+  isSubmitDisabled,
+  isPending,
+  pendingLabel,
+}: SignupFormProps) {
   const { fields } = signup
 
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    onSubmit()
+  }
+
   return (
-    <form noValidate className="flex w-full flex-col gap-8">
+    <form noValidate onSubmit={handleSubmit} className="flex w-full flex-col gap-8">
       <TextField
         id="signup-first-name"
         name="firstName"
@@ -19,6 +43,8 @@ export default function SignupForm({ errors = {}, isSubmitDisabled = false }: Si
         label={fields.firstName.label}
         placeholder={fields.firstName.placeholder}
         error={errors.firstName}
+        value={values.firstName}
+        onChange={(event) => onChange('firstName', event.target.value)}
       />
       <TextField
         id="signup-email"
@@ -28,6 +54,8 @@ export default function SignupForm({ errors = {}, isSubmitDisabled = false }: Si
         label={fields.email.label}
         placeholder={fields.email.placeholder}
         error={errors.email}
+        value={values.email}
+        onChange={(event) => onChange('email', event.target.value)}
       />
       <TextField
         id="signup-password"
@@ -37,10 +65,16 @@ export default function SignupForm({ errors = {}, isSubmitDisabled = false }: Si
         label={fields.password.label}
         placeholder={fields.password.placeholder}
         error={errors.password}
+        value={values.password}
+        onChange={(event) => onChange('password', event.target.value)}
       />
-      <Button type="submit" variant="submit" size="block" disabled={isSubmitDisabled}>
-        {signup.submit}
-      </Button>
+      <FormError message={formError} />
+      <SubmitButton
+        label={signup.submit}
+        pendingLabel={pendingLabel}
+        isPending={isPending}
+        isDisabled={isSubmitDisabled}
+      />
     </form>
   )
 }
