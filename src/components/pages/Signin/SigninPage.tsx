@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 
 import SigninForm from '@/components/pages/Signin/SigninForm'
@@ -20,8 +20,13 @@ export default function SigninPage() {
   const [values, setValues] = useState(emptyValues)
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  // RM16 : le 2e clic d'un double-clic arrive avant le re-rendu qui désactive le bouton.
+  const isSubmittingRef = useRef(false)
 
   const mutation = useMutation({
+    onSettled: () => {
+      isSubmittingRef.current = false
+    },
     mutationFn: signIn,
     onSuccess: async () => {
       await queryClient.refetchQueries({ queryKey: sessionQueryKey })
@@ -33,7 +38,8 @@ export default function SigninPage() {
   const serverError = mutation.error instanceof ApiRequestError ? errorPlacementFor(mutation.error.apiError) : null
 
   const handleSubmit = () => {
-    if (isSubmitDisabled) return
+    if (isSubmitDisabled || isSubmittingRef.current) return
+    isSubmittingRef.current = true
     mutation.mutate(values)
   }
 
