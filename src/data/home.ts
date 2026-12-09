@@ -1,12 +1,11 @@
 export const home = {
-  title: 'Kommit',
-  subtitle: 'État de la connexion au backend',
-  serverCheck: {
-    label: 'Vérifier la connexion au serveur',
+  visitor: {
+    title: 'Prêt(e) pour ton',
+    highlight: 'daily standup ?',
+    subtitle: 'Track tes résultats pour que les jours ne se ressemblent pas.',
   },
-  dbCheck: {
-    label: 'Vérifier la connexion à la base de données',
+  member: {
+    title: "Qu'as-tu fait de beau aujourd'hui,",
+    subtitle: 'Renseigne ton daily du jour ci-dessous.',
   },
-  loading: 'Vérification…',
-  unreachable: 'Serveur injoignable.',
 }

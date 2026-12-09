@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { home } from '@/data/home'
+import { health } from '@/data/health'
 import type { CheckResult } from '@/logic/health/message/message'
 
 type ConnectionCheckProps = {
@@ -19,7 +19,7 @@ export default function ConnectionCheck({ label, check }: ConnectionCheckProps) 
     try {
       setResult(await check())
     } catch {
-      setResult({ isOk: false, message: home.unreachable })
+      setResult({ isOk: false, message: health.unreachable })
     } finally {
       setIsChecking(false)
     }
@@ -28,7 +28,7 @@ export default function ConnectionCheck({ label, check }: ConnectionCheckProps) 
   return (
     <div className="flex flex-col gap-2">
       <Button size="lg" onClick={handleClick} disabled={isChecking}>
-        {isChecking ? home.loading : label}
+        {isChecking ? health.loading : label}
       </Button>
       {result && (
         <p role="status" className={`text-center text-sm ${result.isOk ? 'text-emerald-600' : 'text-destructive'}`}>
