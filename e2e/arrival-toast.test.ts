@@ -34,8 +34,12 @@ test.describe('Toast d\'arrivée, pas de rejeu (KOM-07)', () => {
     await page.getByRole('button', { name: 'Close toast' }).click()
     await expectNoArrivalToast(page)
 
+    // Connecté, « Précédent » vers /signin renvoie aussitôt sur l'accueil.
     await page.goBack()
-    await expect(page).toHaveURL('/signin')
+    await expect(page).toHaveURL('/')
+    await expectMemberHome(page)
+    await expectNoArrivalToast(page)
+
     await page.goForward()
 
     await expectMemberHome(page)

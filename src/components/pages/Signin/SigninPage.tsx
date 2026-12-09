@@ -1,6 +1,6 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, Navigate, useNavigate } from 'react-router'
 
 import SigninForm from '@/components/pages/Signin/SigninForm'
 import AuthCard from '@/components/ui/AuthCard'
@@ -10,9 +10,9 @@ import { routes } from '@/data/routes'
 import { signin } from '@/data/signin'
 import { site } from '@/data/site'
 import { ApiRequestError } from '@/lib/api/apiClient'
-import { sessionQueryKey, signIn } from '@/lib/api/auth'
+import { fetchSession, sessionQueryKey, signIn } from '@/lib/api/auth'
 import { errorPlacementFor } from '@/logic/auth/error/error'
-import { isSigninSubmitDisabled, pendingAriaLabelFor, type SigninValues } from '@/logic/auth/submit/submit'
+import { isSigninSubmitDisabled, type SigninValues } from '@/logic/auth/submit/submit'
 
 const emptyValues: SigninValues = { email: '', password: '' }
 
@@ -34,14 +34,26 @@ export default function SigninPage() {
     },
   })
 
+  const sessionQuery = useQuery({ queryKey: sessionQueryKey, queryFn: fetchSession })
+
   const isSubmitDisabled = isSigninSubmitDisabled(values, mutation.isPending)
   const serverError = mutation.error instanceof ApiRequestError ? errorPlacementFor(mutation.error.apiError) : null
+
+  const handleChange = (field: keyof SigninValues, value: string) => {
+    // L'erreur serveur concerne la saisie envoyée : elle disparaît dès qu'on la corrige.
+    if (mutation.error) mutation.reset()
+    setValues((current) => ({ ...current, [field]: value }))
+  }
 
   const handleSubmit = () => {
     if (isSubmitDisabled || isSubmittingRef.current) return
     isSubmittingRef.current = true
     mutation.mutate(values)
   }
+
+  // Un utilisateur déjà connecté n'a rien à faire ici. Après un signin réussi, la mutation n'est plus idle :
+  // c'est onSuccess qui navigue, avec l'origine du toast.
+  if (sessionQuery.data && mutation.isIdle) return <Navigate to={routes.home} replace />
 
   return (
     <PageLayout
@@ -59,12 +71,12 @@ export default function SigninPage() {
         >
           <SigninForm
             values={values}
-            onChange={(field, value) => setValues((current) => ({ ...current, [field]: value }))}
+            onChange={handleChange}
             onSubmit={handleSubmit}
             formError={serverError?.message}
             isSubmitDisabled={isSubmitDisabled}
             isPending={mutation.isPending}
-            pendingLabel={pendingAriaLabelFor('signin')}
+            pendingLabel={signin.pending}
           />
         </AuthCard>
       </div>

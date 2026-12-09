@@ -1,6 +1,6 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, Navigate, useNavigate } from 'react-router'
 
 import SignupForm from '@/components/pages/Signup/SignupForm'
 import AuthCard from '@/components/ui/AuthCard'
@@ -10,9 +10,9 @@ import { routes } from '@/data/routes'
 import { signup } from '@/data/signup'
 import { site } from '@/data/site'
 import { ApiRequestError } from '@/lib/api/apiClient'
-import { sessionQueryKey, signUp } from '@/lib/api/auth'
-import { errorPlacementFor } from '@/logic/auth/error/error'
-import { isSignupSubmitDisabled, pendingAriaLabelFor, type SignupValues } from '@/logic/auth/submit/submit'
+import { fetchSession, sessionQueryKey, signUp } from '@/lib/api/auth'
+import { errorPlacementFor, signupFieldErrors } from '@/logic/auth/error/error'
+import { isSignupSubmitDisabled, signupBodyFor, type SignupValues } from '@/logic/auth/submit/submit'
 import {
   hasSignupFormatErrors,
   signupFormatErrors,
@@ -40,15 +40,27 @@ export default function SignupPage() {
     },
   })
 
-  const formatErrors = visibleSignupFormatErrors(values, hasBeenSubmitted)
+  const sessionQuery = useQuery({ queryKey: sessionQueryKey, queryFn: fetchSession })
+
   const serverError = mutation.error instanceof ApiRequestError ? errorPlacementFor(mutation.error.apiError) : null
+  const fieldErrors = signupFieldErrors(visibleSignupFormatErrors(values, hasBeenSubmitted), serverError)
+
+  const handleChange = (field: keyof SignupValues, value: string) => {
+    // L'erreur serveur concerne la saisie envoyée : elle disparaît dès qu'on la corrige.
+    if (mutation.error) mutation.reset()
+    setValues((current) => ({ ...current, [field]: value }))
+  }
 
   const handleSubmit = () => {
     setHasBeenSubmitted(true)
     if (hasSignupFormatErrors(signupFormatErrors(values)) || isSubmittingRef.current) return
     isSubmittingRef.current = true
-    mutation.mutate({ name: values.firstName.trim(), email: values.email, password: values.password })
+    mutation.mutate(signupBodyFor(values))
   }
+
+  // Un utilisateur déjà connecté n'a rien à faire ici. Après un signup réussi, la mutation n'est plus idle :
+  // c'est onSuccess qui navigue, avec l'origine du toast.
+  if (sessionQuery.data && mutation.isIdle) return <Navigate to={routes.home} replace />
 
   return (
     <PageLayout
@@ -66,21 +78,13 @@ export default function SignupPage() {
         >
           <SignupForm
             values={values}
-            onChange={(field, value) => setValues((current) => ({ ...current, [field]: value }))}
+            onChange={handleChange}
             onSubmit={handleSubmit}
-            errors={{
-              firstName: formatErrors.isFirstNameInvalid ? signup.errors.firstName : undefined,
-              email: formatErrors.isEmailInvalid
-                ? signup.errors.email
-                : serverError?.target === 'email'
-                  ? serverError.message
-                  : undefined,
-              password: formatErrors.isPasswordInvalid ? signup.errors.password : undefined,
-            }}
+            errors={fieldErrors}
             formError={serverError?.target === 'form' ? serverError.message : undefined}
             isSubmitDisabled={isSignupSubmitDisabled(values, mutation.isPending)}
             isPending={mutation.isPending}
-            pendingLabel={pendingAriaLabelFor('signup')}
+            pendingLabel={signup.pending}
           />
         </AuthCard>
       </div>

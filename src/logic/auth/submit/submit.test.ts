@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  isSigninSubmitDisabled,
-  isSignupSubmitDisabled,
-  pendingAriaLabelFor,
-} from '@/logic/auth/submit/submit'
+import { isSigninSubmitDisabled, isSignupSubmitDisabled, signupBodyFor } from '@/logic/auth/submit/submit'
 
 const isNotPending = false
 const isPending = true
@@ -111,16 +107,16 @@ describe('RM17 état de chargement du bouton', () => {
 
     expect(isSignupSubmitDisabled(filledSignupValues, isPending)).toBe(true)
   })
+})
 
-  it('annonce « Connexion en cours » en aria pendant un signin', () => {
-    const signinMode = 'signin'
+describe('signupBodyFor — RM10 prénom trimé envoyé au serveur', () => {
+  it('trime le prénom et reprend email et mot de passe tels quels', () => {
+    const valuesWithPaddedFirstName = { firstName: '  Marc  ', email: 'marc@x.com', password: 'motdepasse' }
 
-    expect(pendingAriaLabelFor(signinMode)).toBe('Connexion en cours')
-  })
-
-  it('annonce « Création du compte en cours » en aria pendant un signup', () => {
-    const signupMode = 'signup'
-
-    expect(pendingAriaLabelFor(signupMode)).toBe('Création du compte en cours')
+    expect(signupBodyFor(valuesWithPaddedFirstName)).toEqual({
+      name: 'Marc',
+      email: 'marc@x.com',
+      password: 'motdepasse',
+    })
   })
 })

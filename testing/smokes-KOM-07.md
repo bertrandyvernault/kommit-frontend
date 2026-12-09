@@ -261,7 +261,7 @@ Précondition : SM-10 vient d'être joué, on est sur `/`, connecté, le toast �
 1. Cliquer sur le bouton « Précédent » du navigateur.
 2. Cliquer sur le bouton « Suivant » du navigateur.
 
-Attendu : de retour sur `/`, l'accueil s'affiche en version connectée et **aucun** toast n'apparaît.
+Attendu : à l'étape 1, l'URL repasse par `/signin` puis revient aussitôt sur `/`, car un utilisateur connecté est renvoyé vers l'accueil. Après chaque étape, l'accueil s'affiche en version connectée et **aucun** toast n'apparaît.
 
 - [ ] Vérifié
 
