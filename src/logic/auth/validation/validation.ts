@@ -6,7 +6,7 @@ export type SignupFormatErrors = {
   isPasswordInvalid: boolean
 }
 
-const PASSWORD_MIN_LENGTH = 8
+const PASSWORD_MIN_LENGTH = 6
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/
 
 const noFormatErrors: SignupFormatErrors = {
